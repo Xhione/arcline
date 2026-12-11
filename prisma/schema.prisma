@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  DEMO
+}
+
+enum Category {
+  HEADPHONES
+  KEYBOARDS
+  MICE
+  MONITORS
+  LAPTOPS
+  DESKTOPS
+  STREAMING
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PACKING
+  SHIPPED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+}
+
+/// A product in the shop. Photos are linked from Unsplash (free licence), see catalog-data.ts.
+model Product {
+  id           String      @id @default(cuid())
+  slug         String      @unique
+  name         String
+  category     Category
+  tagline      String      @default("")
+  description  String      @default("")
+  /// 3-4 short selling points, shown on the hero card and product page
+  highlights   String[]
+  /// "Label: value" pairs for the spec table
+  specs        String[]
+  /// Used by filters and the AI setup builder: gaming, work, creative, streaming, wireless, compact, quiet, rgb, travel
+  tags         String[]
+  image        String
+  imageAlt     String      @default("")
+  /// What the options are called: "Colour", "Switches", "Storage"... Empty if there are none.
+  variantLabel String      @default("")
+  /// "Name" or "Name|+cents" (extra price), e.g. "1 TB|+12000"
+  variants     String[]
+  /// Base price in cents (EUR)
+  priceCents   Int
+  /// Old price for a deal, in cents
+  compareCents Int?
+  stock        Int         @default(25)
+  featured     Boolean     @default(false)
+  published    Boolean     @default(true)
+  position     Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  orderItems   OrderItem[]
+
+  @@index([published, position])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  number          String      @unique
+  status          OrderStatus @default(PENDING)
+  email           String      @default("")
+  name            String      @default("")
+  /// "stripe" (test mode) or "demo" (no Stripe keys configured)
+  paymentMode     String
+  stripeSessionId String?     @unique
+  subtotalCents   Int
+  shippingCents   Int
+  discountCents   Int         @default(0)
+  totalCents      Int
+  /// Delivery address as a single text block
+  address         String      @default("")
+  sample          Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  paidAt          DateTime?
+  items           OrderItem[]
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  variant   String   @default("")
+  /// "none" for the device, "care" for the monthly Arcline Care line (Stripe subscription)
+  plan      String   @default("none")
+  unitCents Int
+  qty       Int
+}

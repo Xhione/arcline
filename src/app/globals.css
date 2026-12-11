@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Graphite blacks, cold white text and a violet → aqua signal */
+  --color-night: #07080b;
+  --color-coal: #0d0f14;
+  --color-soot: #151821;
+  --color-ash: #222632;
+  --color-line: rgb(226 232 245 / 0.11);
+  --color-frost: #e8ecf4;
+  --color-frost-soft: #9aa3b6;
+  --color-volt: #7c5cff;
+  --color-aqua: #2ee6d0;
+  --color-steel: #8ea2c8;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--color-night);
+  color: var(--color-frost);
+  color-scheme: dark;
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--color-volt);
+  color: var(--color-night);
+}
+
+/* Fine film grain over the whole page, so the dark is never flat */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Glass panels */
+.glass {
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02));
+  border: 1px solid rgb(226 232 245 / 0.13);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* ---------- motion ---------- */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin-slow 40s linear infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 0.9s var(--ease-soft) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* hero stage: layers move with the cursor by --depth px (see components/shop/hero-stage.tsx) */
+.layer {
+  translate: calc(var(--px, 0) * var(--depth, 0) * 1px) calc(var(--py, 0) * var(--depth, 0) * 1px);
+}
+.tilt-3d {
+  transform: perspective(1100px) rotateY(calc(var(--px, 0) * 12deg)) rotateX(calc(var(--py, 0) * -9deg));
+}
+@keyframes hover-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+.hover-float {
+  animation: hover-float 6s ease-in-out infinite;
+}
+@keyframes floor-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scaleX(0.84);
+    opacity: 0.5;
+  }
+}
+.floor-shadow {
+  animation: floor-shadow 6s ease-in-out infinite;
+}
+
+.js .reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s var(--ease-soft),
+    transform 1s var(--ease-soft);
+  transition-delay: var(--d, 0ms);
+}
+.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow,
+  .rise-in,
+  .hover-float,
+  .floor-shadow {
+    animation: none !important;
+  }
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- cursor effects (see components/effects.tsx) ---------- */
+.fx [data-tilt] {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease-soft);
+  will-change: transform;
+}
+.fx [data-tilt].tilting {
+  transition: transform 0.12s linear;
+}
+[data-spot]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(124 92 255 / 0.22), rgb(46 230 208 / 0.06) 45%, transparent 70%);
+}
+.fx [data-spot]:hover::before {
+  opacity: 1;
+}
+.fx [data-magnetic] {
+  translate: var(--tx, 0) var(--ty, 0);
+  transition:
+    translate 0.45s var(--ease-soft),
+    box-shadow 0.3s,
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+.cursor-glow {
+  display: none;
+}
+.fx .cursor-glow {
+  display: block;
+  background: radial-gradient(520px circle at var(--cx, 50%) var(--cy, 30%), rgb(124 92 255 / 0.09), transparent 65%);
+}
+/* Faint engineering grid behind sections */
+.grid-bg {
+  background-image:
+    linear-gradient(rgb(226 232 245 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(226 232 245 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 80%);
+}
