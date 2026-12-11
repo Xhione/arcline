@@ -83,7 +83,7 @@ export function SetupBuilder({ products, aiOn }: { products: SetupCard[]; aiOn: 
           <span className="absolute inset-0 grid place-items-center font-mono text-sm text-aqua">{money(input.budgetCents)}</span>
         </div>
         <div>
-          <p className="font-display text-3xl font-bold">Going through {products.length} products…</p>
+          <p className="font-display text-3xl font-bold">Going through {products.filter((p) => p.stock > 0).length} products…</p>
           <LoadingLine aiOn={aiOn} />
         </div>
       </div>
