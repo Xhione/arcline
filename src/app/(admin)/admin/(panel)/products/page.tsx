@@ -28,12 +28,14 @@ async function Products() {
                 <Link href={`/admin/products/${p.id}`} className="font-display text-lg font-bold hover:text-aqua">{p.name}</Link>
                 <p className="truncate text-sm text-frost-soft">{CATEGORY_LABEL[p.category]} · {p.highlights.slice(0, 2).join(" · ")}</p>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 sm:w-auto sm:flex-nowrap">
                 {p.featured && <Badge tone="volt">featured</Badge>}
                 {p.compareCents && <Badge tone="blue">deal</Badge>}
-                <span className="w-20 text-right font-mono text-sm">{money(p.priceCents)}</span>
-                <span className={`w-16 text-right font-mono text-sm ${p.stock === 0 ? "text-rose-300" : p.stock < 10 ? "text-aqua" : "text-frost-soft"}`}>{p.stock} pcs</span>
-                <PublishToggle id={p.id} published={p.published} name={p.name} />
+                <span className="text-right font-mono text-sm sm:w-20">{money(p.priceCents)}</span>
+                <span className={`text-right font-mono text-sm sm:w-16 ${p.stock === 0 ? "text-rose-300" : p.stock < 10 ? "text-aqua" : "text-frost-soft"}`}>{p.stock} pcs</span>
+                <span className="ml-auto sm:ml-0">
+                  <PublishToggle id={p.id} published={p.published} name={p.name} />
+                </span>
               </div>
             </li>
           ))}
