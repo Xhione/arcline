@@ -2,7 +2,7 @@
 
 A dark, bold e-commerce store for headphones, peripherals and computers: a layered hero that reacts to the cursor, catalogue with filters, cart, Stripe Checkout with a monthly protection plan, an AI that builds a whole desk setup from a budget, and an admin where AI writes the product copy. **Demo project for a fictional brand.**
 
-**Admin:** `/admin` (press “Try the live demo”, no password)
+**Live demo:** https://arcline-store.vercel.app · **Admin:** [/admin](https://arcline-store.vercel.app/admin) (press “Try the live demo”, no password)
 
 ## What the client gets
 
